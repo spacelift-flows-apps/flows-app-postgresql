@@ -62,6 +62,14 @@ export const app = defineApp({
       required: true,
       default: "prefer",
     },
+    caCertificate: {
+      name: "CA Certificate",
+      description:
+        "PEM-encoded CA certificate for verifying the server certificate (e.g., AWS RDS CA bundle)",
+      type: "string",
+      required: false,
+      sensitive: true,
+    },
     connectionTimeout: {
       name: "Connection Timeout",
       description: "Connection timeout in seconds",
@@ -72,10 +80,10 @@ export const app = defineApp({
     statementTimeout: {
       name: "Statement Timeout",
       description:
-        "Default statement timeout in milliseconds (leave empty for no timeout)",
+        "Default statement timeout in seconds (leave empty for no timeout)",
       type: "number",
       required: false,
-      default: 30000,
+      default: 30,
     },
   },
 
@@ -88,6 +96,7 @@ export const app = defineApp({
       ssl = {
         rejectUnauthorized:
           config.sslMode === "verify-full" || config.sslMode === "verify-ca",
+        ca: config.caCertificate as string | undefined,
       };
     }
 
@@ -100,7 +109,9 @@ export const app = defineApp({
       password: config.password as string | undefined,
       ssl: ssl,
       connectionTimeoutMillis: (config.connectionTimeout as number) * 1000,
-      statement_timeout: config.statementTimeout as number | undefined,
+      statement_timeout: config.statementTimeout
+        ? (config.statementTimeout as number) * 1000
+        : undefined,
       max: 1, // Just one connection for testing
     });
 

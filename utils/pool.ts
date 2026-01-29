@@ -17,6 +17,7 @@ function getConfigHash(appConfig: any): string {
     username: appConfig.username,
     password: appConfig.password,
     sslMode: appConfig.sslMode,
+    caCertificate: appConfig.caCertificate,
     connectionTimeout: appConfig.connectionTimeout,
     statementTimeout: appConfig.statementTimeout,
   };
@@ -37,6 +38,7 @@ function createPoolConfig(appConfig: any): PoolConfig {
       rejectUnauthorized:
         appConfig.sslMode === "verify-full" ||
         appConfig.sslMode === "verify-ca",
+      ca: appConfig.caCertificate as string | undefined,
     };
   }
 
@@ -48,7 +50,9 @@ function createPoolConfig(appConfig: any): PoolConfig {
     password: appConfig.password as string | undefined,
     ssl: ssl,
     connectionTimeoutMillis: (appConfig.connectionTimeout as number) * 1000,
-    statement_timeout: appConfig.statementTimeout as number | undefined,
+    statement_timeout: appConfig.statementTimeout
+      ? (appConfig.statementTimeout as number) * 1000
+      : undefined,
     max: 10, // Maximum 10 connections as per design
   };
 }
