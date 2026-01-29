@@ -48,10 +48,7 @@ export const bulkInsert: AppBlock = {
 
         const client = await pool.connect();
         try {
-          // Build the INSERT query with multiple value sets using parameterized queries
-          const columnsList = (columns as string[])
-            .map((col) => `"${col}"`)
-            .join(", ");
+          const columnsArray = columns as string[];
           const rowsData = rows as any[][];
 
           if (rowsData.length === 0) {
@@ -61,6 +58,19 @@ export const bulkInsert: AppBlock = {
             });
             return;
           }
+
+          // Validate row lengths match column count
+          const columnCount = columnsArray.length;
+          for (let i = 0; i < rowsData.length; i++) {
+            if (rowsData[i].length !== columnCount) {
+              throw new Error(
+                `Row ${i} has ${rowsData[i].length} values, expected ${columnCount} (column count)`,
+              );
+            }
+          }
+
+          // Build the INSERT query with multiple value sets using parameterized queries
+          const columnsList = columnsArray.map((col) => `"${col}"`).join(", ");
 
           // Create placeholder sets for each row
           const valuePlaceholders: string[] = [];
